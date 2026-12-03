@@ -1297,10 +1297,20 @@ func TestZMQSubscriber_DecodeErrorSeriesCleanedUpOnRemove(t *testing.T) {
 }
 
 func TestZMQSubscriber_ReplayAndSnapshotSkipProcessingLagMetric(t *testing.T) {
+	// The metric is per engine and pod, so the totals come from every child.
 	readLag := func() (uint64, float64) {
-		var m dto.Metric
-		require.NoError(t, metrics.EventsProcessingLag.Write(&m))
-		return m.GetHistogram().GetSampleCount(), m.GetHistogram().GetSampleSum()
+		ch := make(chan prometheus.Metric, 64)
+		metrics.EventsProcessingLag.Collect(ch)
+		close(ch)
+		var count uint64
+		var sum float64
+		for metric := range ch {
+			var m dto.Metric
+			require.NoError(t, metric.Write(&m))
+			count += m.GetHistogram().GetSampleCount()
+			sum += m.GetHistogram().GetSampleSum()
+		}
+		return count, sum
 	}
 
 	t.Run("gap_replay", func(t *testing.T) {

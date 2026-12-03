@@ -30,12 +30,7 @@ import (
 	"github.com/llm-d/llm-d-router/pkg/kvevents"
 )
 
-const (
-	// EngineTypeVLLM selects the vLLM adapter.
-	EngineTypeVLLM = "vllm"
-	// EngineTypeSGLang selects the SGLang adapter.
-	EngineTypeSGLang = "sglang"
-)
+const ()
 
 // Factory returns a new EngineAdapter.
 type Factory func() kvevents.EngineAdapter
@@ -60,7 +55,7 @@ func engineTypes() []string {
 // type selects vLLM.
 func NewAdapter(engineType string) (kvevents.EngineAdapter, error) {
 	if engineType == "" {
-		engineType = EngineTypeVLLM
+		engineType = kvevents.EngineTypeVLLM
 	}
 	factory, ok := registry[engineType]
 	if !ok {
